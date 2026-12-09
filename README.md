@@ -9,6 +9,8 @@ A header-only C++11 library for using string literals in `switch` cases.
 - **Compile-time case labels:** `"text"_strhash` is a `constexpr` value, so case labels cost nothing at runtime.
 - **Collision check between cases:** if two case labels hash to the same value, the error is caught at compile-time
 
+Try it online on [Compiler Explorer](https://godbolt.org/z/6hn53bqMe)!
+
 ## Quick start
 
 Copy `string_with_strings.hpp` into your project and include it:
@@ -51,8 +53,6 @@ g++ -std=c++11 -Wall main.cpp -o main
 ./main
 # 'Two' option
 ```
-
-Try it online on [Compiler Explorer](https://godbolt.org/z/6hn53bqMe).
 
 ## API
 
