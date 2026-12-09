@@ -1,15 +1,16 @@
 # switch_with_strings
 
-A header-only C++11 library for using string literals in `switch` cases.
+A header-only C++11 library for using string literals in `switch` cases. Matching can be case-sensitive or case-insensitive.
 
 ## Features
 
 - **Header-only:** a single file (`string_with_strings.hpp`) that depends only on the standard library.
-- **C++11:** works with `-std=c++11`. It doesn't need C++17
+- **C++11:** works with `-std=c++11`. It doesn't need C++17.
 - **Compile-time case labels:** `"text"_strhash` is a `constexpr` value, so case labels cost nothing at runtime.
-- **Collision check between cases:** if two case labels hash to the same value, the error is caught at compile-time
+- **Case-insensitive option:** with `"text"_icasestrhash` and `icasestrhash()`, `"One"`, `"ONE"` and `"one"` reach the same case.
+- **Collision check between cases:** if two case labels hash to the same value, the error is caught at compile time.
 
-Try it online on [Compiler Explorer](https://godbolt.org/z/6hn53bqMe)!
+Try it online on [Compiler Explorer](https://godbolt.org/z/jbYqq4x61)!
 
 ## Quick start
 
@@ -54,6 +55,33 @@ g++ -std=c++11 -Wall main.cpp -o main
 # 'Two' option
 ```
 
+## Case-insensitive matching
+
+Hash the value with `icasestrhash()` and write the case labels with `_icasestrhash`:
+
+```cpp
+std::string Option = "ONE";
+
+switch (icasestrhash(Option))
+{
+    case "One"_icasestrhash:
+        printf("'One' icase option\n");
+        break;
+    case "Two"_icasestrhash:
+        printf("'Two' icase option\n");
+        break;
+    case "Third"_icasestrhash:
+        printf("'Third' icase option\n");
+        break;
+    default:
+        printf("Unknown option\n");
+        break;
+}
+// 'One' icase option
+```
+
+`"ONE"`, `"One"` and `"one"` all reach the same case. Because `"One"_icasestrhash` and `"ONE"_icasestrhash` have the same value, putting both labels in one `switch` causes a compile error (duplicate case value).
+
 ## API
 
 Everything is in the `SwitchHashUtils` namespace.
@@ -61,27 +89,30 @@ Everything is in the `SwitchHashUtils` namespace.
 | Name | Description |
 |---|---|
 | `"text"_strhash` | User-defined literal. Hashes a string literal at compile time. Use it in `case` labels. |
-| `uint32_t strhash(StringView sv)` | `constexpr` hash function. Works at compile time and at runtime. |
+| `uint32_t strhash(StringView sv)` | Case-sensitive `constexpr` hash function. Works at compile time and at runtime. |
+| `"text"_icasestrhash` | Case-insensitive version of `_strhash`. |
+| `uint32_t icasestrhash(StringView sv)` | Case-insensitive version of `strhash()`. |
 
-Since `StringView` converts implicitly, `strhash()` accepts all of these:
+`StringView` converts implicitly, so both functions accept a `std::string` or a `const char*`:
 
 ```cpp
 std::string s = "One";
-strhash(s);          // std::string
-strhash("One");      // const char*
+strhash(s);           // std::string
+strhash("One");       // const char*
+icasestrhash(s);      // std::string
+icasestrhash("One");  // const char*
 ```
 
 ## Limitations
 
-- **Input that collides with a case label.** Collisions between two case labels are caught at compile time.
+- **Use the matching pair.** Use `strhash()` with `_strhash` labels and `icasestrhash()` with `_icasestrhash` labels. If you mix them, the code still compiles but matches the wrong inputs. For example, `strhash(Option)` against `"One"_icasestrhash` only matches when `Option` is exactly `"one"`.
+- **Input that collides with a case label.** Collisions between two case labels are caught at compile time. A runtime string that isn't one of your cases can still, rarely, have the same hash as a case label and take that branch. When exact matching matters, also compare the string inside the case:
 
   ```cpp
   case "Two"_strhash:
       if (Option == "Two") { /* ... */ }
       break;
   ```
-  
-- **Case-sensitive.** `"One"` and `"one"` are different cases.
 
 ## Compiler support
 

@@ -4,10 +4,6 @@
 #include <string.h>
 #include <string>
 #include <stdint.h>
-#include <string_view>
-
-// _strhash()  user-literal to hash a string literal to a number in compile-time 
-// constexpr inline uint32_t strhash(StringView sv);
 
 namespace SwitchHashUtils 
 {
@@ -25,15 +21,22 @@ namespace SwitchHashUtils
         size_t      _size;
     };
 
+    constexpr bool isUpper(char c) {
+        return (c >= 'A' && c <= 'Z');
+    }
+    constexpr char toLower(char c) {
+        return isUpper(c) ? c + ('a' - 'A') : c;
+    }
+
+    // --------------------------------
+    // constexpr hash
+    // --------------------------------
     constexpr inline
     uint32_t strhash_impl(StringView sv, int h = 0)
     {
         return (h == sv.size()) ? 5381 : (strhash_impl(sv, h+1)*33) ^ sv[h];
     }
 
-    // --------------------------------
-    // constexpr hash
-    // --------------------------------
     constexpr inline
     uint32_t strhash(StringView sv)
     {
@@ -41,8 +44,28 @@ namespace SwitchHashUtils
     }
 
     constexpr inline 
-    uint32_t operator"" _strhash(const char* str, uint64_t h = 0) {
-        return strhash(str);
+    uint32_t operator"" _strhash(const char* str, uint64_t size) {
+        return strhash(StringView(str,size));
+    }
+
+    // --------------------------------
+    // case-insensitive string hash
+    // --------------------------------
+    constexpr inline
+    uint32_t icasestrhash_impl(StringView sv, int h = 0)
+    {
+        return (h == sv.size()) ? 5381 : (icasestrhash_impl(sv, h+1)*33) ^ toLower(sv._data[h]);
+    }
+
+    constexpr inline
+    uint32_t icasestrhash(StringView sv)
+    {
+        return icasestrhash_impl(sv, 0);
+    }
+
+    constexpr inline 
+    uint32_t operator"" _icasestrhash(const char* str, uint64_t size) {
+        return icasestrhash(StringView(str,size));
     }
 
 } //! SwitchHashUtils
