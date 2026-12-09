@@ -41,7 +41,7 @@ namespace SwitchHashUtils
     }
 
     constexpr inline 
-    uint32_t operator"" _strhash(const char* str, uint64_t h) {
+    uint32_t operator"" _strhash(const char* str, uint64_t h = 0) {
         return strhash(str);
     }
 
